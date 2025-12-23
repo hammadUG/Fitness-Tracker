@@ -1,0 +1,805 @@
+\documentclass[12pt,a4paper]{report}
+
+% =============== PACKAGES ===============
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{enumitem}
+
+% =============== HYPERREF SETUP ===============
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=green,
+    pdftitle={Decision Frame: AI-Powered Decision Support System},
+    pdfauthor={Muhammad Ali Nasir, Muhammad Hammad Latif},
+}
+
+% =============== CODE LISTING SETUP ===============
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+% =============== PAGE STYLE ===============
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% =============== SPACING ===============
+\onehalfspacing
+
+% =============== TITLE PAGE INFORMATION ===============
+\title{Decision Frame: AI-Powered Decision Support System for E-commerce}
+\author{Muhammad Ali Nasir \\ Muhammad Hammad Latif}
+\date{\today}
+
+% =============== BEGIN DOCUMENT ===============
+\begin{document}
+
+% =============== TITLE PAGE ===============
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\LARGE \textbf{Pakistan Institute of Engineering and Applied Sciences}}\\[0.5cm]
+    {\large Department of Computer and Information Science}\\[2cm]
+    
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    {\huge \textbf{FINAL YEAR PROJECT REPORT}}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}\\[1.5cm]
+    
+    {\Large \textbf{Decision Frame: AI-Powered Decision Support System for E-commerce}}\\[3cm]
+    
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushleft}
+            \textbf{Group Members:}\\
+            1. Muhammad Ali Nasir\\
+            2. Muhammad Hammad Latif
+        \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushright}
+            \textbf{Supervisor:}\\
+            Sir Ejaz Hussain
+        \end{flushright}
+    \end{minipage}
+    
+    \vfill
+    
+    {\large \today}
+    
+\end{titlepage}
+
+% =============== ABSTRACT ===============
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+The e-commerce landscape is becoming increasingly data-driven, yet many businesses struggle to translate vast amounts of data into actionable insights. This report presents "Decision Frame," an AI-powered decision intelligence platform that bridges this gap through a Neuro-Symbolic AI architecture. The system automates high-stakes decisions regarding pricing, inventory management, and customer retention by integrating directly with e-commerce platforms such as Shopify and WooCommerce. Unlike traditional analytics dashboards, Decision Frame acts as an intelligent agent that predicts outcomes, suggests optimal strategies, and can execute decisions autonomously. The system comprises four specialized machine learning models: sentiment analysis using BERT, demand forecasting with Autoformer, customer churn prediction via CatBoost, and price optimization through Double Machine Learning. All models have been successfully deployed as microservices with high accuracy rates (>98\%) and low latency (<500ms), demonstrating the feasibility of real-time AI-driven decision support in e-commerce environments.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Decision Intelligence, E-commerce, Neuro-Symbolic AI, Machine Learning, Sentiment Analysis, Demand Forecasting, Churn Prediction, Price Optimization
+
+% =============== TABLE OF CONTENTS ===============
+\tableofcontents
+\newpage
+
+% =============== LIST OF FIGURES ===============
+\listoffigures
+\newpage
+
+% =============== LIST OF TABLES ===============
+\listoftables
+\newpage
+
+% =============== CHAPTER 1: INTRODUCTION ===============
+\chapter{Introduction}
+
+\section{Overview}
+
+The e-commerce landscape is becoming increasingly data-driven, yet many businesses struggle to translate vast amounts of data into actionable insights. "Decision Frame" is an AI-powered decision intelligence platform designed to bridge this gap. Unlike traditional analytics dashboards that merely visualize historical data, Decision Frame utilizes a Neuro-Symbolic AI architecture to automate high-stakes decisions regarding pricing, inventory management, and customer retention. The system integrates directly with e-commerce platforms such as Shopify and WooCommerce, acting as an intelligent agent that not only predicts outcomes but suggests and executes optimal strategies.
+
+\section{Problem Statement}
+
+E-commerce businesses face several critical challenges that are often managed via static, rule-based systems or manual intuition:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Customer Churn:} Identifying at-risk customers is reactive rather than proactive, leading to revenue loss.
+    
+    \item \textbf{Inventory Mismanagement:} Inaccurate demand forecasting results in stockouts (lost sales) or overstocking (capital tie-up).
+    
+    \item \textbf{Suboptimal Pricing:} Pricing strategies often fail to account for dynamic demand elasticity, leaving potential profit on the table.
+    
+    \item \textbf{Sentiment Ambiguity:} Understanding customer feedback at scale is difficult with traditional bag-of-words approaches that miss context and sarcasm.
+\end{itemize}
+
+\section{Purpose and Objectives}
+
+The primary purpose of Decision Frame is to replace static rule-based decision-making with dynamic, AI-driven intelligence. The core objectives are:
+
+\begin{enumerate}[leftmargin=*]
+    \item To minimize customer churn by identifying at-risk customers early using RFM analysis and gradient boosting models.
+    
+    \item To optimize inventory levels through highly accurate, uncertainty-aware demand forecasting.
+    
+    \item To maximize revenue using causal inference models to determine the optimal price points for products.
+    
+    \item To enhance customer understanding through deep learning-based sentiment analysis of reviews.
+\end{enumerate}
+
+\section{Project Scope}
+
+The scope of Decision Frame encompasses the end-to-end development of a decision support system, including:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Data Ingestion:} Developing adapters for Olist, Amazon, and generic e-commerce datasets.
+    
+    \item \textbf{Machine Learning Core:} Training and deploying four specialized models (Sentiment, Demand, Churn, Pricing).
+    
+    \item \textbf{Backend Infrastructure:} Building a microservices architecture using FastAPI and Docker.
+    
+    \item \textbf{User Interface:} A planned dashboard for visualizing KPIs, forecasts, and recommendations.
+    
+    \item \textbf{Integration:} Connecting with external APIs (Shopify/WooCommerce) for real-time data sync.
+\end{itemize}
+
+\section{Definitions and Acronyms}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{API:} Application Programming Interface
+    \item \textbf{BERT:} Bidirectional Encoder Representations from Transformers
+    \item \textbf{DML:} Double Machine Learning (Causal Inference)
+    \item \textbf{RFM:} Recency, Frequency, Monetary (Customer Segmentation)
+    \item \textbf{ONNX:} Open Neural Network Exchange
+    \item \textbf{TFT:} Temporal Fusion Transformer
+    \item \textbf{SRS:} Software Requirements Specification
+    \item \textbf{MAPE:} Mean Absolute Percentage Error
+\end{itemize}
+
+% =============== CHAPTER 2: LITERATURE REVIEW ===============
+\chapter{Literature Review}
+
+\section{Introduction}
+
+This chapter synthesizes the research and theoretical foundations underpinning the Decision Frame system. The project integrates state-of-the-art methodologies across Natural Language Processing (NLP), Time Series Forecasting, Causal Inference, and Tabular Classification.
+
+\section{Sentiment Analysis in E-commerce}
+
+Sentiment analysis enables businesses to gauge customer satisfaction at scale. Traditional methods utilizing bag-of-words models often fail to capture context, polysemy, and sarcasm.
+
+\subsection{BERT and Transfer Learning}
+
+The project adopts BERT (Bidirectional Encoder Representations from Transformers) \cite{devlin2018bert}. Unlike directional models, BERT learns deep bidirectional representations, allowing it to understand the full context of a word based on its surroundings.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Transfer Learning:} We leverage pre-trained BERT models and fine-tune them on e-commerce review datasets (e.g., Amazon reviews). This approach significantly reduces the data required for high accuracy and addresses the cold-start problem.
+    
+    \item \textbf{Contextual Understanding:} BERT's attention mechanism effectively handles nuanced sentiment, differentiating between "this vacuum sucks" (negative) and "this vacuum sucks up everything" (positive).
+\end{itemize}
+
+\subsection{ONNX-based Optimization}
+
+To ensure low-latency inference suitable for real-time applications, the fine-tuned models are exported to the ONNX (Open Neural Network Exchange) format. Literature suggests ONNX can provide 3-5x faster inference compared to standard PyTorch models by optimizing computation graphs and memory usage.
+
+\section{Demand Forecasting Methodologies}
+
+Accurate forecasting is plagued by seasonality, trends, and external events. Classical ARIMA models often struggle with long-range dependencies.
+
+\subsection{Autoformer Architecture}
+
+We utilize the Autoformer architecture \cite{wu2021autoformer}, a decomposition-based Transformer designed for long-term series forecasting. Key innovations include:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Series Decomposition:} Autoformer automatically separates the series into trend and seasonal components, simplifying the learning task.
+    
+    \item \textbf{Auto-Correlation Mechanism:} It replaces standard self-attention with auto-correlation, reducing complexity from \(O(L^2)\) to \(O(L \log L)\) and better capturing periodic dependencies.
+\end{itemize}
+
+\subsection{Comparison with Alternatives}
+
+Empirical studies highlight the superiority of Autoformer over LSTM and Prophet for e-commerce data:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{ARIMA:} $\sim$15-20\% MAPE (limited by linearity).
+    \item \textbf{Prophet:} $\sim$12-18\% MAPE (good for holidays, less capable on complex dependencies).
+    \item \textbf{Autoformer (Decision Frame):} $\sim$8-12\% MAPE (captures long-term dependencies and provides quantile outputs).
+\end{itemize}
+
+\section{Customer Churn Prediction}
+
+Retaining existing customers is cost-effective compared to acquisition. We employ the RFM Framework combined with CatBoost.
+
+\subsection{RFM Framework}
+
+Recency (R), Frequency (F), and Monetary (M) value are the pillars of customer value analysis. These metrics allow for interpretable segmentation (e.g., "Champions" vs. "At-Risk").
+
+\subsection{CatBoost for Tabular Modeling}
+
+CatBoost \cite{prokhorenkova2018catboost} is chosen for its superior handling of categorical features and robustness against overfitting. It outperforms XGBoost and LightGBM on datasets with significant categorical variables, common in customer profiling.
+
+\section{Price Optimization Models}
+
+Determining the optimal price requires understanding Price Elasticity of Demand.
+
+\subsection{Demand Elasticity and Lerner Index}
+
+The optimal price \(P^*\) is derived from the marginal cost \(c\) and elasticity \(\epsilon\) using the Lerner Index formula:
+
+\begin{equation}
+P^* = \frac{c}{1 + 1/\epsilon}
+\end{equation}
+
+However, calculating \(\epsilon\) using simple regression is biased due to confounders (seasonality, promotions).
+
+\subsection{Double Machine Learning (DML)}
+
+To address bias, we employ Double Machine Learning (DML) \cite{chernozhukov2018double}. DML isolates the causal effect of price on demand by:
+
+\begin{enumerate}[leftmargin=*]
+    \item Predicting demand from confounders.
+    \item Predicting price from confounders.
+    \item Using the residuals to estimate the unbiased causal elasticity.
+\end{enumerate}
+
+\section{Neuro-Symbolic AI}
+
+Decision Frame represents a shift towards Neuro-Symbolic AI, where neural networks (Deep Learning for perception/prediction) are combined with symbolic logic (business rules, Lerner Index) to make explainable and actionable decisions.
+
+% =============== CHAPTER 3: METHODOLOGY AND WORK PROGRESS ===============
+\chapter{Methodology and Work Progress}
+
+\section{System Architecture Overview}
+
+Decision Frame follows a robust three-tier architecture designed for scalability and maintainability.
+
+\begin{figure}[H]
+    \centering
+    \vspace{5cm} % Space reserved for image
+    \caption{High-Level System Architecture Diagram showing the Client (React/Svelte) connecting to the Application Layer (FastAPI Gateway and Microservices), which interacts with the Data Layer (PostgreSQL, MongoDB, Redis).}
+    \label{fig:system_architecture}
+\end{figure}
+
+\subsection{Layers}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Presentation Layer:} Planned React/Svelte dashboard for visualization.
+    
+    \item \textbf{Application Layer:} Python-based FastAPI microservices containerized via Docker.
+    
+    \item \textbf{Data Layer:} Polyglot persistence using PostgreSQL (transactional), MongoDB (logs/documents), and Redis (caching).
+\end{itemize}
+
+\section{Model Development Status}
+
+All four core machine learning modules have been successfully developed, trained, and deployed as microservices.
+
+\subsection{Sentiment Analysis Model (Complete)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Base Model:} BERT-base-uncased (12 layers, 110M parameters).
+    \item \textbf{Optimization:} Exported to ONNX.
+    \item \textbf{Performance:} $\sim$99.89\% confidence on test samples; $\sim$52 ms latency per prediction.
+    \item \textbf{Deployment:} Exposed on port 8000 via FastAPI.
+\end{itemize}
+
+\subsection{Demand Forecasting Model (Complete)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Architecture:} Autoformer with temporal decomposition.
+    \item \textbf{Inputs:} 90-day lookback window; Features: day-of-week, price, month.
+    \item \textbf{Outputs:} 30-day forecast horizon with P10, P50, P90 quantiles.
+    \item \textbf{Metrics:} Validation MAE of 0.1649.
+\end{itemize}
+
+\subsection{Churn Prediction Model (Complete)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Algorithm:} CatBoost Classifier.
+    \item \textbf{Features:} 13 engineered features based on RFM scores and interaction metrics.
+    \item \textbf{Performance:} ROC-AUC of 98.26\%.
+    \item \textbf{Explainability:} Integrated SHAP values for prediction transparency.
+\end{itemize}
+
+\subsection{Price Optimization Model (Complete)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Methodology:} Double Machine Learning (DML).
+    \item \textbf{Data:} Trained on 102,425 orders from the Brazilian Olist dataset.
+    \item \textbf{Results:} Estimated causal elasticity of -0.07, significantly different from the biased OLS estimate of -0.35, allowing for more aggressive pricing strategies.
+\end{itemize}
+
+\section{Data Integration and Adapters}
+
+To ensure the system is agnostic to the data source, an Adapter Pattern was implemented.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Olist Adapter:} Handles Brazilian e-commerce CSVs.
+    \item \textbf{Amazon Adapter:} Processes review datasets.
+    \item \textbf{Standard Schemas:} All data is normalized into \texttt{StandardOrder}, \texttt{StandardReview}, and \texttt{StandardCustomer} dataclasses before processing.
+\end{itemize}
+
+\section{API Development and Deployment}
+
+The backend is fully operational with the following services deployed via Docker Compose:
+
+\begin{table}[H]
+\centering
+\caption{Deployed Microservices}
+\label{tab:services}
+\begin{tabular}{|l|c|c|p{5cm}|}
+\hline
+\textbf{Service} & \textbf{Port} & \textbf{Status} & \textbf{Function} \\
+\hline
+Sentiment API & 8100 & Deployed & Text classification \\
+\hline
+Demand API & 8001 & Deployed & Time-series forecasting \\
+\hline
+Price API & 8002 & Deployed & Elasticity \& recommendations \\
+\hline
+Churn API & 8003 & Deployed & Customer risk scoring \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \vspace{5cm} % Space reserved for image
+    \caption{Docker Deployment Architecture showing containers (Sentiment, Churn, Demand, Pricing) communicating via a bridge network with Prometheus and Grafana for monitoring.}
+    \label{fig:docker_architecture}
+\end{figure}
+
+\section{Verification and Validation Results}
+
+Comprehensive testing has been conducted to verify system performance.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Latency:} All APIs meet the sub-500ms requirement (Sentiment: 52ms, Churn: 15ms).
+    \item \textbf{Accuracy:} All models meet or exceed target metrics (e.g., Sentiment Accuracy > 98\%, Churn AUC > 98\%).
+    \item \textbf{Security:} Containers run as non-root users, and model files are mounted as read-only to prevent tampering.
+\end{itemize}
+
+% =============== CHAPTER 4: SOFTWARE ENGINEERING DOCUMENTS ===============
+\chapter{Software Engineering Documents}
+
+\section{Functional Requirements}
+
+This section details the functional requirements defined in the SRS Version 2.0.
+
+\subsection{Sentiment Analysis (FR-SENT)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{FR-SENT-01:} System shall accept text input via POST /predict.
+    \item \textbf{FR-SENT-02:} System shall classify sentiment as positive or negative.
+    \item \textbf{FR-SENT-03:} System shall return confidence scores (0.0-1.0).
+    \item \textbf{FR-SENT-04:} System shall support batch prediction.
+\end{itemize}
+
+\subsection{Churn Prediction (FR-CHURN)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{FR-CHURN-01:} System shall accept customer RFM features.
+    \item \textbf{FR-CHURN-02:} System shall return churn probability.
+    \item \textbf{FR-CHURN-03:} System shall classify risk as Low, Medium, or High.
+    \item \textbf{FR-CHURN-08:} System shall prevent data leakage by excluding explicit recency labels from training features.
+\end{itemize}
+
+\subsection{Demand Forecasting (FR-DEM)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{FR-DEM-01:} System shall accept historical sales data.
+    \item \textbf{FR-DEM-02:} System shall forecast demand for a 30-day horizon.
+    \item \textbf{FR-DEM-03:} System shall return uncertainty quantiles (P10, P50, P90).
+\end{itemize}
+
+\subsection{Pricing Optimization (FR-PRICE)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{FR-PRICE-01:} System shall accept pricing and demand history.
+    \item \textbf{FR-PRICE-02:} System shall estimate price elasticity using Double ML.
+    \item \textbf{FR-PRICE-03:} System shall recommend optimal prices based on the Lerner Index.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+
+\subsection{Performance}
+
+\begin{itemize}[leftmargin=*]
+    \item ML inference time \(\le\) 500ms per request.
+    \item Dashboard load time \(\le\) 2 seconds.
+\end{itemize}
+
+\subsection{Reliability}
+
+\begin{itemize}[leftmargin=*]
+    \item Target 99.9\% uptime.
+    \item Automatic container restarts via Docker \texttt{restart: unless-stopped}.
+\end{itemize}
+
+\subsection{Security}
+
+\begin{itemize}[leftmargin=*]
+    \item AES-256 encryption for data at rest.
+    \item JWT-based authentication.
+    \item Role-Based Access Control (RBAC).
+\end{itemize}
+
+\section{External Interface Requirements}
+
+The system interacts with external entities via standardized interfaces:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Software Interfaces:} Shopify API v2023-01+, WooCommerce REST API v3+, PostgreSQL 14+, Redis 7.0+.
+    
+    \item \textbf{Communication Interfaces:} HTTPS (TLS 1.3) for external communication; JSON for API payloads; WebSocket for real-time dashboard updates.
+\end{itemize}
+
+\section{System Design and Technology Stack}
+
+The technology stack was selected for performance and scalability.
+
+\begin{figure}[H]
+    \centering
+    \vspace{5cm} % Space reserved for image
+    \caption{Technology Stack Layers showing Layer 1: Infrastructure (Docker), Layer 2: Monitoring (Prometheus/Grafana), Layer 3: API (FastAPI), Layer 4: ML Libraries (PyTorch, EconML), Layer 5: Models (DistilBERT, DML).}
+    \label{fig:tech_stack}
+\end{figure}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Backend:} Python 3.10+, FastAPI.
+    \item \textbf{ML Libraries:} PyTorch, Transformers, CatBoost, EconML.
+    \item \textbf{Infrastructure:} Docker, Docker Compose.
+    \item \textbf{Monitoring:} Prometheus (metrics collection), Grafana (visualization).
+\end{itemize}
+
+\section{Data Models and Schemas}
+
+The database design relies on three core entities:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{StandardOrder:} order\_id, customer\_id, product\_id, timestamp, quantity, price.
+    \item \textbf{StandardReview:} review\_id, product\_id, text, rating, sentiment.
+    \item \textbf{StandardCustomer:} customer\_id, rfm\_scores, total\_spend.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \vspace{5cm} % Space reserved for image
+    \caption{Entity Relationship Diagram showing relationships between Customers, Orders, Products, and Reviews.}
+    \label{fig:erd}
+\end{figure}
+
+% =============== CHAPTER 5: PROJECT TIMELINE ===============
+\chapter{Project Timeline}
+
+\section{Development Phases}
+
+\begin{table}[H]
+\centering
+\caption{Project Development Phases}
+\label{tab:phases}
+\begin{tabular}{|p{3cm}|p{3cm}|p{5cm}|p{2cm}|}
+\hline
+\textbf{Phase} & \textbf{Duration} & \textbf{Description} & \textbf{Status} \\
+\hline
+Phase 1: Inception & Aug - Sep 2024 & Topic selection, feasibility study, and initial proposal defense. & Completed \\
+\hline
+Phase 2: Analysis & Oct - Nov 2024 & Literature review, requirement gathering, and SRS (v1.0) documentation. & Completed \\
+\hline
+Phase 3: Core Dev & Nov - Dec 2024 & Development of ML models (Sentiment, Churn, Demand, Price) and training. & Completed \\
+\hline
+Phase 4: Backend & Dec 2024 & API wrapping using FastAPI, Docker containerization, and Adapter implementation. & Completed \\
+\hline
+Phase 5: Frontend & Jan - Feb 2025 & Development of React/Svelte dashboard and visualization widgets. & Planned \\
+\hline
+Phase 6: Finalization & Mar - May 2025 & Integration testing, documentation finalization, and Final Year Project defense. & Planned \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Milestone Completion}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{SRS v1.0:} Completed Nov 2024.
+    \item \textbf{SRS v2.0:} Completed Dec 2024 (Updated with full ML specifications).
+    \item \textbf{Model Training:} All models trained and validated with high accuracy (Dec 2024).
+    \item \textbf{API Deployment:} Microservices deployed locally via Docker Compose (Dec 2024).
+\end{itemize}
+
+% =============== CHAPTER 6: CONCLUSION AND FUTURE WORK ===============
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+
+The "Decision Frame" project has successfully established a robust foundation for an AI-powered decision support system in e-commerce. By moving beyond descriptive analytics to prescriptive decision-making, the system offers tangible business value.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Technical Achievement:} We have successfully integrated diverse AI disciplines---NLP for sentiment, Deep Learning for forecasting, Gradient Boosting for churn, and Causal Inference for pricing---into a unified microservices architecture.
+    
+    \item \textbf{Performance:} Empirical results demonstrate that the system meets strict latency requirements (<500ms) and achieves high predictive accuracy (e.g., 98\%+ for Churn and Sentiment).
+    
+    \item \textbf{Scalability:} The Dockerized, API-first design ensures the system can scale horizontally and integrate with various e-commerce platforms via adapters.
+\end{itemize}
+
+\section{Future Work}
+
+While the backend and intelligence core are complete, the following areas are targeted for future development:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Frontend Dashboard:} Implementation of the React/Svelte user interface to visualize insights for non-technical business users.
+    
+    \item \textbf{Live Integration:} Moving from data adapters (CSV) to live API connections with active Shopify or WooCommerce stores for real-time decisioning.
+    
+    \item \textbf{Agentic AI:} Enhancing the Neuro-Symbolic framework to allow the system to autonomously execute decisions (e.g., automatically updating a price on Shopify) rather than just recommending them, using frameworks like CrewAI.
+    
+    \item \textbf{Production Hardening:} Implementing Kubernetes for orchestration and setting up a CI/CD pipeline for automated testing and deployment.
+\end{itemize}
+
+% =============== APPENDIX: CODE EXAMPLES ===============
+\chapter*{Appendix A: Code Examples and Configurations}
+\addcontentsline{toc}{chapter}{Appendix A: Code Examples and Configurations}
+
+This appendix contains key code snippets and configuration files referenced in the main report, illustrating the implementation of the Decision Frame system.
+
+\section*{A.1 Docker Compose Configuration}
+\addcontentsline{toc}{section}{A.1 Docker Compose Configuration}
+
+The following \texttt{docker-compose.yml} orchestrates the four ML microservices along with the monitoring stack.
+
+\begin{lstlisting}[language=yaml, caption={Docker Compose Configuration}]
+version: '3.8'
+
+services:
+  sentiment-api:
+    build:
+      context: .
+      dockerfile: docker/sentiment.Dockerfile
+    container_name: decisionframe-sentiment
+    ports:
+      - "8100:8100"
+    environment:
+      MODEL_PATH: /app/models/sentiment/final_model.pth
+      USE_ONNX: "true"
+      DEVICE: cpu
+    volumes:
+      - ./models/sentiment:/app/models/sentiment:ro
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8100/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - decisionframe-network
+
+  churn-api:
+    build:
+      context: .
+      dockerfile: docker/churn.Dockerfile
+    container_name: decisionframe-churn
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./models/churn:/app/models/churn:ro
+    restart: unless-stopped
+    networks:
+      - decisionframe-network
+
+  demand-api:
+    build:
+      context: .
+      dockerfile: docker/demand.Dockerfile
+    container_name: decisionframe-demand
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./models/demand:/app/models/demand:ro
+    restart: unless-stopped
+    networks:
+      - decisionframe-network
+
+  pricing-api:
+    build:
+      context: .
+      dockerfile: docker/pricing.Dockerfile
+    container_name: decisionframe-pricing
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./models/pricing:/app/models/pricing:ro
+    restart: unless-stopped
+    networks:
+      - decisionframe-network
+
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: decisionframe-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    networks:
+      - decisionframe-network
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: decisionframe-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: decisionframe
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - decisionframe-network
+
+networks:
+  decisionframe-network:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
+\end{lstlisting}
+
+\newpage
+\section*{A.2 Standard Data Schemas}
+\addcontentsline{toc}{section}{A.2 Standard Data Schemas}
+
+These schemas ensure consistent data handling across the system adapters.
+
+\begin{lstlisting}[language=Python, caption={Python Dataclasses for Standard Schemas}]
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Optional
+
+@dataclass
+class StandardOrder:
+    order_id: str
+    customer_id: str
+    timestamp: datetime
+    product_id: str
+    quantity: int
+    price: float
+    category: Optional[str] = None
+
+@dataclass
+class StandardReview:
+    review_id: str
+    product_id: str
+    text: str
+    rating: int  # 1-5 scale
+    sentiment: str  # 'positive' or 'negative'
+    timestamp: datetime
+
+@dataclass
+class StandardCustomer:
+    customer_id: str
+    first_order_date: datetime
+    last_order_date: datetime
+    total_orders: int
+    total_spend: float
+    location: Optional[str] = None
+\end{lstlisting}
+
+\newpage
+\section*{A.3 Sample API Requests}
+\addcontentsline{toc}{section}{A.3 Sample API Requests}
+
+Examples of how to interact with the deployed microservices.
+
+\subsection*{A.3.1 Sentiment Analysis}
+
+\begin{lstlisting}[language=bash, caption={Sentiment Analysis API Request}]
+curl -X POST "http://localhost:8100/predict" \
+-H "Content-Type: application/json" \
+-d '{"text": "This product exceeded my expectations!"}'
+\end{lstlisting}
+
+\subsection*{A.3.2 Churn Prediction}
+
+\begin{lstlisting}[language=bash, caption={Churn Prediction API Request}]
+curl -X POST "http://localhost:8003/predict" \
+-H "Content-Type: application/json" \
+-d '{
+    "customer_id": "cust_12345",
+    "frequency": 5,
+    "monetary_value": 450.0,
+    "f_score": 4,
+    "m_score": 4,
+    "avg_order_value": 90.0
+}'
+\end{lstlisting}
+
+\subsection*{A.3.3 Demand Forecast}
+
+\begin{lstlisting}[language=bash, caption={Demand Forecasting API Request}]
+curl -X POST "http://localhost:8001/forecast" \
+-H "Content-Type: application/json" \
+-d '{
+    "product_id": "prod_001",
+    "horizon": 30
+}'
+\end{lstlisting}
+
+% =============== REFERENCES ===============
+\begin{thebibliography}{9}
+
+\bibitem{devlin2018bert}
+Devlin, J., Chang, M. W., Lee, K., and Toutanova, K. (2018).
+\textit{BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding}.
+arXiv preprint arXiv:1810.04805.
+
+\bibitem{wu2021autoformer}
+Wu, H., Xu, J., Wang, J., and Long, M. (2021).
+\textit{Autoformer: Decomposition Transformers with Auto-Correlation for Long-Term Series Forecasting}.
+In Advances in Neural Information Processing Systems (NeurIPS 2021).
+
+\bibitem{prokhorenkova2018catboost}
+Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., and Gulin, A. (2018).
+\textit{CatBoost: unbiased boosting with categorical features}.
+In Advances in Neural Information Processing Systems (NeurIPS 2018).
+
+\bibitem{chernozhukov2018double}
+Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., and Robins, J. (2018).
+\textit{Double/debiased machine learning for treatment and structural parameters}.
+The Econometrics Journal, 21(1), C1-C68.
+
+\bibitem{ieee29148}
+IEEE Std 29148-2018: 
+\textit{Systems and software engineering --- Requirements engineering}.
+IEEE Standards Association.
+
+\bibitem{shopify}
+Shopify API Documentation.
+Available at: \url{https://shopify.dev/api}
+
+\bibitem{woocommerce}
+WooCommerce REST API Documentation.
+Available at: \url{https://woocommerce.github.io/woocommerce-rest-api-docs/}
+
+\end{thebibliography}
+
+\end{document}
